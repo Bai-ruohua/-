@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竹韵承未来·匠心耀戎州</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google MediaPipe Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    
+    <!-- Custom Cursor Element -->
+    <div class="cursor"></div>
+
+    <!-- Zone Indicator -->
+    <div class="zone-indicator">
+        <div class="zone zone-left">视频1</div>
+        <div class="zone zone-middle">视频2</div>
+        <div class="zone zone-right">视频3</div>
+    </div>
+
+    <!-- 字幕显示 -->
+    <div class="subtitle-container">
+        <div class="subtitle-text"></div>
+    </div>
+
+    <!-- Debug Camera View (Optional, usually good to see your hand) -->
+    <canvas class="particles"></canvas>
+    <div class="camera-container">
+        <video class="input_video" autoplay playsinline></video>
+        <canvas class="output_canvas"></canvas>
+    </div>
+
+    <div class="status-message">Loading AI Model...</div>
+
+    <div class="scene">
+        <div class="carousel">
+            <!-- Cards will be injected here via JS -->
+        </div>
+    </div>
+
+    <!-- Logic -->
+    <script src="fileStorage.js"></script>
+    <script src="db.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

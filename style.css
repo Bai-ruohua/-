@@ -1,0 +1,340 @@
+/* Global Styles */
+body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #000; /* Pure Black */
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Debug Canvas - Bottom Right */
+.output_canvas {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 320px;
+    height: 240px;
+    z-index: 9999;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    display: none; /* 隐藏调试摄像头 */
+    pointer-events: none;
+}
+
+.input_video {
+    display: none; /* Keep raw video hidden, we draw on canvas */
+}
+
+.particles {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* UI Overlay */
+.ui-layer {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 200;
+}
+
+.status-message {
+    position: absolute;
+    top: 10%;
+    width: 100%;
+    text-align: center;
+    font-size: 1.5rem;
+    color: rgba(255,255,255,0.7);
+    text-shadow: 0 0 10px rgba(0,0,0,0.5);
+    z-index: 150;
+    pointer-events: none;
+}
+
+/* Carousel Container */
+.carousel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 1000px;
+    transform-style: preserve-3d;
+    z-index: 10;
+}
+
+/* Card Structure */
+.card {
+    position: absolute;
+    width: 240px; 
+    height: 380px;
+    left: 50%;
+    top: 50%;
+    margin-left: -120px; 
+    margin-top: -190px;
+    cursor: pointer;
+    /* JS controls transform, but we need transitions for other properties */
+    transition: box-shadow 0.3s, border-color 0.3s; 
+    border-radius: 15px;
+    user-select: none;
+}
+
+.card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+    transform-style: preserve-3d;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.card.flipped .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+/* Front (Visual Back of the Tarot Card) */
+.card-front {
+    background: url('back.jpg') no-repeat center center;
+    background-size: cover;
+    border: 2px solid #555;
+    /* Optional: Add a subtle overlay gradient if image is too bright, or remove if not needed */
+}
+
+/* Hover Glow Effect */
+.card.hovered .card-front,
+.card.hovered .card-back {
+    border-color: #ffd700; /* Gold */
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), inset 0 0 20px rgba(255,215,0,0.2);
+}
+
+/* Back (Visual Content of the Card) */
+.card-back {
+    background: #000; /* Pure Black per user request */
+    color: #eee;
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    border: 4px double #888;
+}
+
+.card-back h3 {
+    margin: 10px 0;
+    font-size: 1.4rem;
+    color: #fff;
+    font-family: 'Georgia', serif;
+}
+
+.card-back p {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: #aaa;
+    font-style: italic;
+}
+
+.card-image-placeholder {
+    width: 100px;
+    height: 100px;
+    border: 1px dashed #aaa;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    background: rgba(0,0,0,0.05);
+}
+
+.card-image-custom {
+    width: 100%;
+    height: 200px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin-bottom: 15px;
+}
+
+/* Cursor */
+.cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    transition: width 0.2s, height 0.2s, background-color 0.2s, opacity 0.2s;
+    box-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+
+.cursor.active {
+    background-color: rgba(255, 215, 0, 0.5);
+    width: 30px;
+    height: 30px;
+    border-color: #ffd700;
+}
+
+/* Zone Indicator */
+.zone-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    display: none; /* 隐藏区域指示器 */
+    z-index: 100;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+}
+
+.zone {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    opacity: 0.4;
+    transition: opacity 0.3s, transform 0.3s;
+    border-right: 1px solid rgba(255,255,255,0.1);
+}
+
+.zone:last-child {
+    border-right: none;
+}
+
+.zone-left {
+    color: #FF4444;
+    background: linear-gradient(to right, rgba(255,68,68,0.1), transparent);
+}
+
+.zone-middle {
+    color: #44FF44;
+    background: radial-gradient(ellipse at center, rgba(68,255,68,0.1), transparent);
+}
+
+.zone-right {
+    color: #4444FF;
+    background: linear-gradient(to left, rgba(68,68,255,0.1), transparent);
+}
+
+.zone.active {
+    opacity: 1;
+    transform: scale(1.05);
+    text-shadow: 0 0 20px currentColor;
+}
+
+/* Paused State - 保持翻牌但缩小 */
+.card.paused {
+    /* 暂停状态的特殊样式 */
+}
+
+.card.paused .card-inner {
+    /* 可以添加暗化效果表示暂停 */
+    filter: brightness(0.7);
+}
+
+/* 字幕显示 */
+.subtitle-container {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9998;
+    pointer-events: none;
+    width: 80%;
+    max-width: 1200px;
+}
+
+.subtitle-text {
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+    padding: 15px 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    line-height: 1.5;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.subtitle-text.show {
+    opacity: 1;
+}
+
+/* Annihilation State */
+.card.annihilated {
+    transition: transform 0.4s ease-out, opacity 0.4s ease-out, filter 0.2s;
+    transform: scale(2) !important; /* Expand rapidly */
+    opacity: 0 !important; /* Fade out */
+    filter: blur(10px); /* Dissolve */
+    pointer-events: none;
+}
+
+/* Collection Pile */
+.collection-pile {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 80px;
+    height: 120px;
+    border: 2px dashed rgba(255,255,255,0.3);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.8rem;
+    z-index: 40;
+}
+
+/* Collected State (In Deck) */
+.card.collected {
+    /* Reset transform from JS and use these */
+    transform: none !important; 
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    z-index: 50 !important;
+    pointer-events: none;
+}
+
+.card.collected .card-inner {
+    transform: rotateY(180deg); /* Face up */
+}
+
+/* Ensure the collected card fades back in */
+.card.collected.visible {
+    opacity: 1 !important;
+    filter: none;
+    transform: scale(1) !important;
+}
